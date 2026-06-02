@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Ожидание</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: #0f0f0f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Courier New', monospace;
+            padding: 10px;
+            touch-action: manipulation;
+        }
+        .container {
+            max-width: 400px;
+            width: 100%;
+            background: #161616;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+            min-height: 600px;
+            position: relative;
+            color: #d4d4d4;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 22px;
+            color: #fbbf24;
+            letter-spacing: 2px;
+        }
+        .header p {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #2a2a2a;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.5s;
+        }
+        .contact {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #1f1f1f;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .contact:active {
+            background: #2a2a2a;
+        }
+        .contact .info {
+            flex: 1;
+        }
+        .contact .name {
+            font-weight: bold;
+        }
+        .contact .status {
+            font-size: 11px;
+            opacity: 0.5;
+        }
+        .chat {
+            display: none;
+            flex-direction: column;
+            height: 500px;
+        }
+        .chat .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .chat .msg {
+            max-width: 80%;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+        .chat .msg.bot {
+            align-self: flex-start;
+            background: #1f1f1f;
+        }
+        .chat .msg.user {
+            align-self: flex-end;
+            background: #2a2a2a;
+        }
+        .chat .input-area {
+            display: flex;
+            gap: 8px;
+            padding: 10px 0;
+        }
+        .chat .input-area input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid #333;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .chat .input-area button {
+            padding: 10px 16px;
+            border-radius: 20px;
+            border: none;
+            background: #fbbf24;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .hidden {
+            display: none !important;
+        }
+        #helpBtn {
+            display: none;
+            margin: 20px auto;
+            padding: 12px 30px;
+            border-radius: 30px;
+            border: none;
+            background: #ff4444;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        .soul-check {
+            text-align: center;
+            padding: 40px 10px;
+        }
+        .soul-check button {
+            padding: 12px 30px;
+            border-radius: 30px;
+            border: none;
+            background: #fbbf24;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .soul-check .note {
+            font-size: 12px;
+            opacity: 0.5;
+            margin-top: 10px;
+        }
+        .scary {
+            filter: hue-rotate(120deg) saturate(3) contrast(1.5);
+        }
+        #angelOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        #angelOverlay.show {
+            display: flex;
+        }
+        #angelOverlay h1 {
+            font-size: 40px;
+            color: #fbbf24;
+        }
+        #angelOverlay p {
+            font-size: 20px;
+            color: #333;
+        }
+        #screamerOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        #screamerOverlay.show {
+            display: flex;
+        }
+        #screamerOverlay img {
+            max-width: 100%;
+            max-height: 100%;
+        }
+        #screamerOverlay audio {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Ангел -->
+    <div id="angelOverlay">
+        <h1>✨ Ангел</h1>
+        <p>Ты спасён. Твоя душа при тебе.</p>
+        <button onclick="document.getElementById('angelOverlay').classList.remove('show')" style="padding:10px 30px; border-radius:30px; border:none; background:#fbbf24; font-weight:bold;">Продолжить</button>
+    </div>
+
+    <!-- Скример -->
+    <div id="screamerOverlay">
+        <img src="https://i.imgur.com/8Q4j8gD.jpg" alt="Скример">
+        <audio id="screamerAudio" loop>
+            <source src="https://www.myinstants.com/media/sounds/among-us-screaming.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <div class="container" id="app">
+        <!-- Экран регистрации -->
+        <div id="registerScreen" class="soul-check">
+            <div style="font-size:40px; margin-bottom:10px;">🦫</div>
+            <h2 style="margin-bottom:10px;">Привет, странник</h2>
+            <p style="margin-bottom:20px; font-size:14px; opacity:0.7;">Здесь ты отдашь свою душу в рабство.</p>
+            <button id="soulBtn">Отдать душу</button>
+            <div class="note">Навсегда. Без возврата.</div>
+        </div>
+
+        <!-- Экран чата -->
+        <div id="chatScreen" class="hidden">
+            <div class="header">
+                <div class="avatar" id="myAvatar">🦫</div>
+                <h1>Норка</h1>
+                <p>ты в сети</p>
+            </div>
+            <div id="contactList">
+                <div class="contact" data-id="1">
+                    <div class="avatar" id="avatar1">🐻</div>
+                    <div class="info">
+                        <div class="name">Миша</div>
+                        <div class="status">был(а) 2 мин назад</div>
+                    </div>
+                </div>
+                <div class="contact" data-id="2">
+                    <div class="avatar" id="avatar2">🐺</div>
+                    <div class="info">
+                        <div class="name">Волк</div>
+                        <div class="status">был(а) 5 мин назад</div>
+                    </div>
+                </div>
+                <div class="contact" data-id="3">
+                    <div class="avatar" id="avatar3">🦊</div>
+                    <div class="info">
+                        <div class="name">Лиса</div>
+                        <div class="status">был(а) 1 мин назад</div>
+                    </div>
+                </div>
+            </div>
+            <button id="helpBtn">Помоги мне</button>
+        </div>
+
+        <!-- Экран чата с выбранным контактом -->
+        <div id="chatView" class="hidden">
+            <div class="header">
+                <div class="avatar" id="chatAvatar">🐻</div>
+                <h1 id="chatName">Миша</h1>
+                <button id="backBtn" style="background:none; border:none; color:#fbbf24; font-size:20px;">←</button>
+            </div>
+            <div class="chat" id="chatContainer">
+                <div class="messages" id="messagesContainer"></div>
+                <div class="input-area">
+                    <input type="text" id="msgInput" placeholder="Напиши...">
+                    <button id="sendMsgBtn">→</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ----- Состояние -----
+        let soulGiven = false;
+        let horrorTriggered = false;
+        let chatStep = 0;
+        let contactId = null;
+
+        const app = document.getElementById('app');
+        const registerScreen = document.getElementById('registerScreen');
+        const chatScreen = document.getElementById('chatScreen');
+        const chatView = document.getElementById('chatView');
+        const helpBtn = document.getElementById('helpBtn');
+        const msgInput = document.getElementById('msgInput');
+        const sendMsgBtn = document.getElementById('sendMsgBtn');
+        const messagesContainer = document.getElementById('messagesContainer');
+        const backBtn = document.getElementById('backBtn');
+
+        // ----- Регистрация -----
+        document.getElementById('soulBtn').addEventListener('click', function() {
+            soulGiven = true;
+            registerScreen.classList.add('hidden');
+            chatScreen.classList.remove('hidden');
+            // Сохраняем в localStorage
+            localStorage.setItem('soulGiven', 'true');
+        });
+
+        // ----- Выбор контакта -----
+        document.querySelectorAll('.contact').forEach(el => {
+            el.addEventListener('click', function() {
+                contactId = this.dataset.id;
+                const name = this.querySelector('.name').textContent;
+                const avatar = this.querySelector('.avatar').textContent;
+                document.getElementById('chatName').textContent = name;
+                document.getElementById('chatAvatar').textContent = avatar;
+                chatScreen.classList.add('hidden');
+                chatView.classList.remove('hidden');
+                startChat();
+            });
+        });
+
+        // ----- Чат -----
+        function startChat() {
+            messagesContainer.innerHTML = '';
+            chatStep = 0;
+            addBotMessage('Привет... Как дела?');
+        }
+
+        function addBotMessage(text) {
+            const div = document.createElement('div');
+            div.className = 'msg bot';
+            div.textContent = text;
+            messagesContainer.appendChild(div);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function addUserMessage(text) {
+            const div = document.createElement('div');
+            div.className = 'msg user';
+            div.textContent = text;
+            messagesContainer.appendChild(div);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        sendMsgBtn.addEventListener('click', function() {
+            const text = msgInput.value.trim();
+            if (!text) return;
+            addUserMessage(text);
+            msgInput.value = '';
+            chatStep++;
+
+            // Логика бота
+            setTimeout(() => {
+                if (chatStep === 1) {
+                    addBotMessage('Ну... я думал, ты другой.');
+                } else if (chatStep === 2) {
+                    addBotMessage('Ты правда хочешь со мной говорить?');
+                } else if (chatStep === 3) {
+                    addBotMessage('Хорошо... прощай.');
+                    // Вылет приложения
+                    setTimeout(() => {
+                        app.style.display = 'none';
+                        // При повторном входе — ужас
+                        setTimeout(() => {
+                            app.style.display = 'block';
+                            triggerHorror();
+                        }, 1000);
+                    }, 500);
+                }
+            }, 1000);
+        });
+
+        backBtn.addEventListener('click', function() {
+            chatView.classList.add('hidden');
+            chatScreen.classList.remove('hidden');
+        });
+
+        // ----- Ужас -----
+        function triggerHorror() {
+            if (horrorTriggered) return;
+            horrorTriggered = true;
+
+            // Искажаем аватарки
+            document.querySelectorAll('.avatar').forEach(el => {
+                el.classList.add('scary');
+                el.textContent = '💀';
+            });
+
+            // Показываем кнопку помощи
+            helpBtn.style.display = 'block';
+        }
+
+        helpBtn.addEventListener('click', function() {
+            // 95% — скример, 5% — ангел
+            const chance = Math.random() * 100;
+            if (chance < 95) {
+                // Скример
+                document.getElementById('screamerOverlay').classList.add('show');
+                document.getElementById('screamerAudio').play();
+                // Вылет после скримера
+                setTimeout(() => {
+                    document.getElementById('screamerOverlay').classList.remove('show');
+                    document.getElementById('screamerAudio').pause();
+                    app.style.display = 'none';
+                }, 3000);
+            } else {
+                // Ангел
+                document.getElementById('angelOverlay').classList.add('show');
+            }
+        });
+
+        // ----- Проверка сохранения -----
+        if (localStorage.getItem('soulGiven') === 'true') {
+            soulGiven = true;
+            registerScreen.classList.add('hidden');
+            chatScreen.classList.remove('hidden');
+            // Сразу показываем ужас, если уже был вход
+            if (localStorage.getItem('horrorTriggered') === 'true') {
+                triggerHorror();
+            }
+        }
+
+        // ----- Сохраняем ужас -----
+        const origTrigger = triggerHorror;
+        triggerHorror = function() {
+            origTrigger();
+            localStorage.setItem('horrorTriggered', 'true');
+        };
+    </script>
+</body>
+</html>
